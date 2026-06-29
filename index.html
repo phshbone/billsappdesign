@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>bill's blueprint v1</title>
+<style>
+  :root{
+    --bg:#070b18; --panel:#10172a; --panel2:#151f38; --line:#26334f; --text:#eaf1ff; --muted:#9aa8c2;
+    --blue:#4ea5ff; --green:#53d18b; --red:#ff6b6b; --yellow:#ffd166; --shadow:0 18px 55px rgba(0,0,0,.38);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;height:100vh;overflow:hidden}
+  button,input,select,textarea{font:inherit}
+  .app{height:100vh;display:grid;grid-template-columns:260px 1fr 300px;grid-template-rows:54px 1fr;background:linear-gradient(135deg,#070b18,#0d1430)}
+  header{grid-column:1/4;display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(9,15,43,.92);backdrop-filter:blur(14px)}
+  .logo{font-weight:900;letter-spacing:.4px;font-size:18px}.logo span{color:var(--blue)}
+  .topbar{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
+  .pill,.toolbtn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:8px 10px;cursor:pointer;box-shadow:none}
+  .toolbtn:hover,.pill:hover{border-color:var(--blue)}
+  .danger{border-color:#7d3030;background:#321720}.good{border-color:#2b6b4a;background:#173526}
+  aside{overflow:auto;background:rgba(16,23,42,.94);border-right:1px solid var(--line)}
+  .right{border-left:1px solid var(--line);border-right:0}
+  .section{padding:12px;border-bottom:1px solid var(--line)}
+  h3{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.12em;margin:0 0 10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid.one{grid-template-columns:1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}
+  .small{font-size:12px;color:var(--muted)}
+  .workspace{position:relative;overflow:auto;background-image:radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px);background-size:22px 22px;background-color:#0a1024}
+  #board{position:relative;width:4200px;height:3000px;transform-origin:0 0}
+  #arrows{position:absolute;left:0;top:0;width:4200px;height:3000px;pointer-events:none;overflow:visible;z-index:1}
+  .object{position:absolute;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:#1b2744;color:#fff;min-width:40px;min-height:30px;user-select:none;cursor:grab;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;box-shadow:0 8px 22px rgba(0,0,0,.25);z-index:2;overflow:hidden}
+  .object:active{cursor:grabbing}.object.selected{outline:2px solid var(--blue);outline-offset:2px}.object.locked{cursor:not-allowed;opacity:.75}.object.hidden{display:none}
+  .frame{background:#f7f9ff;color:#0a1024;border:10px solid #20283d;border-radius:36px;box-shadow:var(--shadow);display:block;padding:0;overflow:hidden}
+  .frame .frameTitle{position:absolute;left:0;right:0;top:-34px;color:#eaf1ff;font-size:13px;font-weight:800;text-align:left;white-space:nowrap}
+  .screenInner{position:absolute;inset:0;background:linear-gradient(180deg,#f8fbff,#e7ecf7);border-radius:24px;overflow:hidden;pointer-events:none}
+  .asset img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .note{background:#fff7c7;color:#302600;align-items:flex-start;justify-content:flex-start;text-align:left;font-size:13px}
+  .buttonComp{border-radius:999px;background:linear-gradient(180deg,#4ea5ff,#1c68c7);font-weight:800}
+  .headerComp{border-radius:16px;background:linear-gradient(90deg,#111b3d,#273a72);font-size:20px;font-weight:900}
+  .cardComp{background:#ffffff;color:#172033;border:1px solid #dbe5f7;box-shadow:0 14px 30px rgba(10,15,30,.18)}
+  .dividerComp{min-height:8px!important;height:8px!important;border-radius:999px;background:#6d7891;padding:0}
+  .resize{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;background:var(--blue);border:2px solid #fff;border-radius:5px;cursor:nwse-resize;display:none;z-index:6}.selected .resize{display:block}
+  label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.control{width:100%;background:#0b1226;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px}.textarea{min-height:70px;resize:vertical}
+  .layers{display:flex;flex-direction:column;gap:6px}.layer{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:7px;border:1px solid var(--line);border-radius:10px;background:#0b1226;cursor:pointer;font-size:12px}.layer.active{border-color:var(--blue)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50}.modal.show{display:flex}.modalBox{width:min(900px,92vw);max-height:86vh;overflow:auto;background:#10172a;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px}.modalBox textarea{width:100%;height:55vh;background:#050914;color:#eaf1ff;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+  .hint{padding:8px 10px;background:#0b1226;border:1px dashed #344366;border-radius:12px;color:#b6c3dc;font-size:12px;line-height:1.4}.hiddenInput{display:none}.status{font-size:12px;color:var(--muted);margin-left:8px}.kbd{font-family:ui-monospace,monospace;border:1px solid var(--line);padding:1px 5px;border-radius:6px;background:#0b1226;color:#cdd8ef}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">bill's <span>blueprint</span></div>
+    <button class="pill" id="saveBtn">Save</button><button class="pill" id="loadBtn">Load</button><button class="pill" id="exportBtn">Export JSON</button><button class="pill good" id="promptBtn">Generate Build Prompt</button><button class="pill danger" id="clearBtn">Clear</button>
+    <div class="topbar"><span class="small">Zoom</span><button class="pill" id="zoomOut">−</button><span class="status" id="zoomLabel">100%</span><button class="pill" id="zoomIn">+</button></div>
+  </header>
+  <aside>
+    <div class="section"><h3>Frame Library</h3><div class="grid one">
+      <button class="toolbtn" data-frame="phoneP">📱 Phone Portrait</button><button class="toolbtn" data-frame="phoneL">📱 Phone Landscape</button><button class="toolbtn" data-frame="tabletP">📲 Tablet Portrait</button><button class="toolbtn" data-frame="tabletL">📲 Tablet Landscape</button><button class="toolbtn" data-frame="desktop">🖥 Desktop</button><button class="toolbtn" data-frame="threeCol">▥ Three-column</button>
+    </div></div>
+    <div class="section"><h3>Components</h3><div class="grid">
+      <button class="toolbtn" data-comp="header">Header</button><button class="toolbtn" data-comp="text">Text</button><button class="toolbtn" data-comp="button">Button</button><button class="toolbtn" data-comp="card">Card</button><button class="toolbtn" data-comp="image">Image Box</button><button class="toolbtn" data-comp="note">Note</button><button class="toolbtn" data-comp="divider">Divider</button><button class="toolbtn" data-comp="arrow">Arrow</button>
+    </div><p class="hint">Arrow: click Arrow, then click the source object and target object.</p></div>
+    <div class="section"><h3>Assets</h3><input class="hiddenInput" type="file" id="assetInput" accept="image/*" multiple><button class="toolbtn" id="assetBtn">Import Image Assets</button><div id="assetList" class="layers" style="margin-top:8px"></div></div>
+    <div class="section"><h3>Notes</h3><div class="hint">Build fast. Use this as a visual handoff board, not a finished design program.</div></div>
+  </aside>
+  <main class="workspace" id="workspace"><div id="board"><svg id="arrows"><defs><marker id="arrowHead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#4ea5ff"/></marker></defs></svg></div></main>
+  <aside class="right">
+    <div class="section"><h3>Selected</h3><div id="selectedName" class="hint">Nothing selected.</div></div>
+    <div class="section"><h3>Appearance</h3>
+      <label>Label / Text</label><textarea id="textProp" class="control textarea"></textarea>
+      <div class="row"><div><label>Fill</label><input id="fillProp" class="control" type="color" value="#1b2744"></div><div><label>Text</label><input id="colorProp" class="control" type="color" value="#ffffff"></div></div>
+      <label>Gradient</label><select id="gradProp" class="control"><option value="none">None</option><option value="blue">Blue</option><option value="navy">Navy</option><option value="green">Green</option><option value="sunset">Sunset</option><option value="wood">Warm Wood</option></select>
+      <div class="row"><div><label>Radius</label><input id="radiusProp" class="control" type="number" value="14"></div><div><label>Shadow</label><select id="shadowProp" class="control"><option value="none">None</option><option value="soft">Soft</option><option value="pop">Pop</option><option value="deep">Deep</option></select></div></div>
+      <div class="row"><div><label>Font Size</label><input id="fontProp" class="control" type="number" value="16"></div><div><label>Opacity</label><input id="opacityProp" class="control" type="number" min="10" max="100" value="100"></div></div>
+      <label>Design Intent / AI Notes</label><textarea id="notesProp" class="control textarea" placeholder="What should the AI understand about this object or screen?"></textarea>
+    </div>
+    <div class="section"><h3>Object Controls</h3><div class="grid"><button class="toolbtn" id="dupBtn">Duplicate</button><button class="toolbtn" id="delBtn">Delete</button><button class="toolbtn" id="frontBtn">Forward</button><button class="toolbtn" id="backBtn">Backward</button><button class="toolbtn" id="lockBtn">Lock</button><button class="toolbtn" id="hideBtn">Hide</button></div></div>
+    <div class="section"><h3>Layers</h3><div id="layers" class="layers"></div></div>
+  </aside>
+</div>
+<div class="modal" id="modal"><div class="modalBox"><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><h3 style="margin:0;flex:1" id="modalTitle">Export</h3><button class="pill" id="copyModal">Copy</button><button class="pill" id="closeModal">Close</button></div><textarea id="modalText"></textarea></div></div>
+<script>
+(() => {
+  const board = document.getElementById('board'), svg = document.getElementById('arrows'), workspace = document.getElementById('workspace');
+  const layersEl = document.getElementById('layers'), assetList = document.getElementById('assetList');
+  let objects=[], arrows=[], assets=[], selected=null, mode=null, arrowSource=null, z=10, zoom=1;
+  const frameSizes={phoneP:[390,844,'Phone Portrait'],phoneL:[844,390,'Phone Landscape'],tabletP:[768,1024,'Tablet Portrait'],tabletL:[1024,768,'Tablet Landscape'],desktop:[1280,780,'Desktop'],threeCol:[1200,740,'Three-column Workspace']};
+  const uid=()=> 'id_'+Math.random().toString(36).slice(2,9);
+  const gradients={none:null,blue:'linear-gradient(180deg,#4ea5ff,#1c68c7)',navy:'linear-gradient(135deg,#0b1026,#1d2a5c)',green:'linear-gradient(135deg,#0b3d2e,#53d18b)',sunset:'linear-gradient(135deg,#ff8a5b,#6b2cff)',wood:'linear-gradient(135deg,#8b5a2b,#d39b5d)'};
+  function addObj(o){o.id=o.id||uid();o.z=o.z||z++;o.notes=o.notes||'';objects.push(o);renderObj(o);select(o.id);renderLayers();saveAuto();return o}
+  function common(x,y,w,h,type,text){return {type,text,x,y,w,h,fill:'#1b2744',color:'#ffffff',radius:14,shadow:'soft',font:16,gradient:'none',opacity:100,locked:false,hidden:false}}
+  function addFrame(key){const [w,h,name]=frameSizes[key]; addObj({...common(460+objects.length*30,260+objects.length*20,w,h,'frame',name),frameType:key,fill:'#f8fbff',color:'#111827',radius:28,shadow:'deep'});}
+  function addComp(type){const base={header:[300,120,'Header'],text:[220,70,'Text block'],button:[170,54,'Button'],card:[260,170,'Card'],image:[220,140,'Image / logo'],note:[230,130,'Notes...'],divider:[260,8,''],arrow:[0,0,'']}; if(type==='arrow'){mode='arrow';document.getElementById('selectedName').textContent='Arrow mode: click source, then target.';return} const [w,h,t]=base[type]; let o=common(540+Math.random()*160,340+Math.random()*110,w,h,type,t); if(type==='header'){o.gradient='navy';o.font=22;o.type='header'} if(type==='button'){o.type='button';o.gradient='blue';o.radius=999;o.font=17} if(type==='card'){o.type='card';o.fill='#ffffff';o.color='#172033';o.shadow='pop'} if(type==='note'){o.type='note';o.fill='#fff7c7';o.color='#302600'} if(type==='divider'){o.type='divider';o.fill='#6d7891';o.radius=999} addObj(o);}
+  function renderObj(o){let el=document.getElementById(o.id); if(!el){el=document.createElement('div');el.id=o.id;el.className='object';el.innerHTML='<div class="content"></div><div class="resize"></div>';board.appendChild(el); bindObj(el,o.id)} el.className='object '+(o.type==='frame'?'frame ':'')+(o.type==='note'?'note ':'')+(o.type==='button'?'buttonComp ':'')+(o.type==='header'?'headerComp ':'')+(o.type==='card'?'cardComp ':'')+(o.type==='divider'?'dividerComp ':'')+(o.type==='asset'?'asset ':'')+(o.locked?'locked ':'')+(o.hidden?'hidden ':'')+(selected===o.id?'selected ':''); Object.assign(el.style,{left:o.x+'px',top:o.y+'px',width:o.w+'px',height:o.h+'px',zIndex:o.z,borderRadius:o.radius+'px',color:o.color,fontSize:o.font+'px',opacity:o.opacity/100,background:gradients[o.gradient]||o.fill,boxShadow:shadow(o.shadow)}); const c=el.querySelector('.content'); if(o.type==='asset'){c.innerHTML='<img src="'+o.src+'" alt="asset">'} else if(o.type==='frame'){c.innerHTML='<div class="frameTitle">'+esc(o.text)+'</div><div class="screenInner"></div>'} else {c.textContent=o.text||''} updateArrows();}
+  function shadow(s){return s==='soft'?'0 8px 22px rgba(0,0,0,.25)':s==='pop'?'0 14px 30px rgba(0,0,0,.28)':s==='deep'?'0 24px 65px rgba(0,0,0,.42)':'none'}
+  function esc(s){return String(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
+  function bindObj(el,id){let start=null; el.addEventListener('pointerdown',e=>{e.stopPropagation(); if(mode==='arrow'){handleArrowClick(id);return} const o=get(id); select(id); if(o.locked)return; if(e.target.classList.contains('resize')){start={resize:true,x:e.clientX,y:e.clientY,w:o.w,h:o.h};} else start={x:e.clientX,y:e.clientY,ox:o.x,oy:o.y}; el.setPointerCapture(e.pointerId);}); el.addEventListener('pointermove',e=>{if(!start)return; const o=get(id); if(start.resize){o.w=Math.max(30,start.w+(e.clientX-start.x)/zoom);o.h=Math.max(8,start.h+(e.clientY-start.y)/zoom);} else {o.x=Math.round((start.ox+(e.clientX-start.x)/zoom)/10)*10;o.y=Math.round((start.oy+(e.clientY-start.y)/zoom)/10)*10;} renderObj(o);}); el.addEventListener('pointerup',()=>{start=null;saveAuto();renderLayers();});}
+  function get(id){return objects.find(o=>o.id===id)}
+  function select(id){selected=id; objects.forEach(renderObj); renderProps(); renderLayers();}
+  board.addEventListener('pointerdown',e=>{if(e.target===board||e.target===svg){selected=null;arrowSource=null;objects.forEach(renderObj);renderProps();renderLayers();}});
+  function handleArrowClick(id){if(!arrowSource){arrowSource=id;document.getElementById('selectedName').textContent='Arrow source selected. Click target.'} else if(arrowSource!==id){arrows.push({id:uid(),from:arrowSource,to:id,label:'navigation'});mode=null;arrowSource=null;updateArrows();saveAuto();}}
+  function updateArrows(){svg.querySelectorAll('.wire').forEach(n=>n.remove()); arrows.forEach(a=>{const A=get(a.from),B=get(a.to); if(!A||!B)return; const x1=A.x+A.w/2,y1=A.y+A.h/2,x2=B.x+B.w/2,y2=B.y+B.h/2; const line=document.createElementNS('http://www.w3.org/2000/svg','line'); line.setAttribute('class','wire'); line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);line.setAttribute('stroke','#4ea5ff');line.setAttribute('stroke-width','4');line.setAttribute('marker-end','url(#arrowHead)');line.setAttribute('opacity','.9'); svg.appendChild(line); const tx=document.createElementNS('http://www.w3.org/2000/svg','text'); tx.setAttribute('class','wire');tx.setAttribute('x',(x1+x2)/2+8);tx.setAttribute('y',(y1+y2)/2-8);tx.setAttribute('fill','#cfe6ff');tx.setAttribute('font-size','14');tx.textContent=a.label||'';svg.appendChild(tx);});}
+  function renderProps(){const o=get(selected); document.getElementById('selectedName').textContent=o?`${o.type}: ${o.text||o.id}`:'Nothing selected.'; ['text','fill','color','grad','radius','shadow','font','opacity','notes'].forEach(k=>{}); if(!o)return; textProp.value=o.text||''; fillProp.value=toHex(o.fill); colorProp.value=toHex(o.color); gradProp.value=o.gradient||'none'; radiusProp.value=o.radius||0; shadowProp.value=o.shadow||'none'; fontProp.value=o.font||16; opacityProp.value=o.opacity||100; notesProp.value=o.notes||'';}
+  function toHex(v){return /^#[0-9a-f]{6}$/i.test(v)?v:'#ffffff'}
+  ['textProp','fillProp','colorProp','gradProp','radiusProp','shadowProp','fontProp','opacityProp','notesProp'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{const o=get(selected); if(!o)return; o.text=textProp.value;o.fill=fillProp.value;o.color=colorProp.value;o.gradient=gradProp.value;o.radius=+radiusProp.value;o.shadow=shadowProp.value;o.font=+fontProp.value;o.opacity=+opacityProp.value;o.notes=notesProp.value;renderObj(o);renderLayers();saveAuto();}));
+  function renderLayers(){layersEl.innerHTML=''; objects.slice().sort((a,b)=>b.z-a.z).forEach(o=>{const d=document.createElement('div');d.className='layer '+(o.id===selected?'active':'');d.innerHTML='<span>'+esc(o.text||o.type)+'</span><span>'+(o.hidden?'🙈':'👁')+'</span><span>'+(o.locked?'🔒':'')+'</span>';d.onclick=()=>select(o.id);layersEl.appendChild(d);});}
+  function nudge(dir){const o=get(selected); if(!o)return; o.z+=dir; renderObj(o);renderLayers();saveAuto();}
+  document.querySelectorAll('[data-frame]').forEach(b=>b.onclick=()=>addFrame(b.dataset.frame)); document.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>addComp(b.dataset.comp));
+  dupBtn.onclick=()=>{const o=get(selected); if(o)addObj({...JSON.parse(JSON.stringify(o)),id:uid(),x:o.x+30,y:o.y+30,z:z++});}; delBtn.onclick=()=>{if(!selected)return; objects=objects.filter(o=>o.id!==selected); arrows=arrows.filter(a=>a.from!==selected&&a.to!==selected); document.getElementById(selected)?.remove(); selected=null;updateArrows();renderProps();renderLayers();saveAuto();}; frontBtn.onclick=()=>nudge(5); backBtn.onclick=()=>nudge(-5); lockBtn.onclick=()=>{const o=get(selected);if(o){o.locked=!o.locked;renderObj(o);renderLayers();saveAuto();}}; hideBtn.onclick=()=>{const o=get(selected);if(o){o.hidden=!o.hidden;renderObj(o);renderLayers();saveAuto();}};
+  assetBtn.onclick=()=>assetInput.click(); assetInput.onchange=e=>{[...e.target.files].forEach(file=>{const r=new FileReader();r.onload=()=>{const a={id:uid(),name:file.name,src:r.result};assets.push(a);renderAssets();saveAuto();};r.readAsDataURL(file);});};
+  function renderAssets(){assetList.innerHTML='';assets.forEach(a=>{const b=document.createElement('button');b.className='toolbtn';b.textContent='🖼 '+a.name;b.onclick=()=>addObj({...common(570,370,220,150,'asset',a.name),src:a.src,shadow:'soft'});assetList.appendChild(b);});}
+  function state(){return {version:1,objects,arrows,assets,z}} function saveAuto(){localStorage.setItem('billsBlueprintV1',JSON.stringify(state()))}
+  saveBtn.onclick=()=>{saveAuto();alert('Saved in this browser.')} ; loadBtn.onclick=()=>load(localStorage.getItem('billsBlueprintV1'));
+  function load(raw){if(!raw)return alert('No saved layout found.'); const s=JSON.parse(raw); objects=s.objects||[]; arrows=s.arrows||[]; assets=s.assets||[]; z=s.z||20; board.querySelectorAll('.object').forEach(e=>e.remove()); objects.forEach(renderObj);renderAssets();renderLayers();updateArrows();}
+  exportBtn.onclick=()=>show('Export JSON',JSON.stringify(state(),null,2));
+  promptBtn.onclick=()=>show('Generated Build Prompt',buildPrompt());
+  clearBtn.onclick=()=>{if(confirm('Clear the board?')){objects=[];arrows=[];selected=null;board.querySelectorAll('.object').forEach(e=>e.remove());updateArrows();renderLayers();renderProps();saveAuto();}};
+  function show(title,text){modalTitle.textContent=title;modalText.value=text;modal.classList.add('show')} closeModal.onclick=()=>modal.classList.remove('show'); copyModal.onclick=()=>navigator.clipboard.writeText(modalText.value);
+  zoomIn.onclick=()=>setZoom(zoom+.1); zoomOut.onclick=()=>setZoom(zoom-.1); function setZoom(v){zoom=Math.min(1.6,Math.max(.4,Math.round(v*10)/10));board.style.transform='scale('+zoom+')';zoomLabel.textContent=Math.round(zoom*100)+'%'}
+  function buildPrompt(){let out='Build this interface from the visual specification below. Use the layout, assets, notes, and screen connections as the source of truth.\n\nPROJECT RULES\n- Create a clean responsive PWA-style interface.\n- Preserve the visual hierarchy and approximate spacing.\n- Treat imported assets as named design assets.\n- If exact code is requested, keep it simple and dependency-free unless told otherwise.\n\nOBJECTS\n'; objects.slice().sort((a,b)=>a.z-b.z).forEach(o=>{out+=`\n[${o.type.toUpperCase()}] ${o.text||o.id}\nPosition: x ${Math.round(o.x)}, y ${Math.round(o.y)}, width ${Math.round(o.w)}, height ${Math.round(o.h)}\nStyle: fill ${o.fill}, gradient ${o.gradient}, text ${o.color}, radius ${o.radius}, shadow ${o.shadow}, opacity ${o.opacity}%, font ${o.font}px\nLayer/Z: ${o.z}\n`; if(o.type==='asset')out+=`Asset: ${o.text}\n`; if(o.notes)out+=`Design intent: ${o.notes}\n`;}); out+='\nCONNECTIONS\n'; arrows.forEach(a=>{out+=`- ${get(a.from)?.text||a.from} -> ${get(a.to)?.text||a.to} (${a.label||'navigation'})\n`;}); out+='\nASSET LIST\n'; assets.forEach(a=>out+=`- ${a.name}\n`); return out;}
+  document.addEventListener('keydown',e=>{if(e.key==='Delete')delBtn.click(); if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveBtn.click();}});
+  load(localStorage.getItem('billsBlueprintV1')||''); if(objects.length===0){addFrame('phoneP'); addComp('header'); addComp('button');}
+})();
+</script>
+</body>
+</html>
